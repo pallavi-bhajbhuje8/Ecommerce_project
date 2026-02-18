@@ -1,0 +1,103 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Products - ShopHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- SEARCH & FILTER SECTION -->
+    <div class="search-section">
+        <form method="get" class="search-wrapper">
+            <input 
+                type="text" 
+                name="search" 
+                class="search-input" 
+                placeholder="🔍 Search products..."
+                value="{{ search_query }}"
+            >
+            <select name="category" class="filter-select">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if category.id|stringformat:"s" == selected_category %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn-search">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </form>
+    </div>
+
+    <!-- PRODUCTS GRID -->
+    {% if products %}
+        <div class="row g-4">
+            {% for product in products %}
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="product-card">
+                        <!-- Product Image -->
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                        {% else %}
+                            <div class="product-image">
+                                📷
+                            </div>
+                        {% endif %}
+
+                        <!-- Product Info -->
+                        <div class="product-body">
+                            <div class="product-category">{{ product.category.name }}</div>
+                            <h3 class="product-title">{{ product.name }}</h3>
+                            <p class="product-desc">{{ product.description|truncatewords:12 }}</p>
+
+                            <!-- Pricing -->
+                            <div class="product-pricing">
+                                {% if product.discount_price %}
+                                    <span class="product-original-price">${{ product.price }}</span>
+                                    <span class="product-price discounted">${{ product.discount_price }}</span>
+                                    <span class="discount-badge">-{{ product.discount_percentage }}%</span>
+                                {% else %}
+                                    <p class="product-price">${{ product.price }}</p>
+                                {% endif %}
+                            </div>
+
+                            <!-- Stock Status -->
+                            {% if product.stock > 0 %}
+                                <span class="stock-badge in-stock">
+                                    <i class="fas fa-check-circle"></i> {{ product.stock }} in Stock
+                                </span>
+                            {% else %}
+                                <span class="stock-badge out-stock">
+                                    <i class="fas fa-times-circle"></i> Out of Stock
+                                </span>
+                            {% endif %}
+
+                            <!-- Action Buttons -->
+                            <div class="product-actions">
+                                <a href="{% url 'product_detail' product.id %}" class="btn-action btn-view">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                <a href="{% url 'product_update' product.id %}" class="btn-action btn-edit">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <a href="{% url 'product_delete' product.id %}" class="btn-action btn-delete">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h2 class="empty-title">No Products Found</h2>
+            <p class="empty-text">Try adjusting your search or filters to find what you're looking for.</p>
+            <a href="{% url 'product_create' %}" class="btn btn-add-product">
+                <i class="fas fa-plus"></i> Create First Product
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

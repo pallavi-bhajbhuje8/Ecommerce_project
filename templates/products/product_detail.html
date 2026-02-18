@@ -1,0 +1,101 @@
+
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} - E-Commerce{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>{{ product.name }}</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'product_update' product.id %}" class="btn btn-warning">✏️ Edit</a>
+            <a href="{% url 'product_delete' product.id %}" class="btn btn-danger">🗑️ Delete</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5>Product Details</h5>
+                    <table class="table">
+                        <tr>
+                            <th>Price</th>
+                            <td class="price">${{ product.price }}</td>
+                        </tr>
+                        <tr>
+                            <th>Category</th>
+                            <td>
+                                <a href="{% url 'category_products' product.category.id %}">
+                                    {{ product.category.name }}
+                                </a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Stock</th>
+                            <td>
+                                <span class="badge {% if product.stock > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ product.stock }} units
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Status</th>
+                            <td>
+                                {% if product.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Created</th>
+                            <td>{{ product.created_at|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Updated</th>
+                            <td>{{ product.updated_at|date:"M d, Y H:i" }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5>Description</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ product.description }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    Related Products
+                </div>
+                <div class="card-body">
+                    {% if related_products %}
+                        {% for related in related_products %}
+                            <div class="mb-3 pb-3 border-bottom">
+                                <h6><a href="{% url 'product_detail' related.id %}">{{ related.name }}</a></h6>
+                                <p class="text-muted small">{{ related.description|truncatewords:10 }}</p>
+                                <p class="price">${{ related.price }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No related products available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'product_list' %}" class="btn btn-secondary">← Back to Products</a>
+    </div>
+</div>
+{% endblock %}
